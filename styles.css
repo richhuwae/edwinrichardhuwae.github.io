@@ -190,6 +190,20 @@ a:hover .arrow--down { transform: translateY(2px); }
 .hero { border-top: none; }
 .hero .band__inner { padding-top: 96px; padding-bottom: 72px; }
 .hero__who { font-weight: 600; color: var(--ink-soft); }
+
+/* Particle field behind the hero (drawn by assets/hero-particles.js). It is
+   fainter on the left, where the headline sits, and fades in once drawn. */
+.hero > .band__inner, .hero > .facts { position: relative; z-index: 1; }
+.hero__field {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%; display: block;
+  pointer-events: none; opacity: 0;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .65) 35%, #000 75%);
+          mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .65) 35%, #000 75%);
+  transition: opacity 1.2s ease;
+}
+.hero__field.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero__field { transition: none; } }
 .hero h1 {
   margin-top: 18px;
   font-size: clamp(2.6rem, 6.6vw, 5.4rem);
