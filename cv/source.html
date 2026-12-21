@@ -4,6 +4,8 @@
   Edit this file, then print it to A4 PDF with Chromium (no margins set by the
   browser; the page sets its own) and save the result as assets/ERH_Resume.pdf.
   This is the general web version: no phone number. Tailored CVs live in Google Docs.
+  Colours and type follow the site: #0F1211 / #5FCB8E dark band, #1B6E42 accent on
+  white, Schibsted Grotesk for text and Geist Mono for dates and labels.
 -->
 <html lang="en">
 <head>
@@ -12,129 +14,151 @@
 <title>Edwin Richard Huwae, CV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 10mm 14mm 9mm; }
-  :root { --ink: #111513; --soft: #3F4742; --faint: #636C66; --line: #C9CFCA; --accent: #1B6E42; }
+  @page { size: A4; margin: 0; }
+  :root {
+    --night: #0F1211; --night-ink: #EEF2EF; --night-soft: #A5AFA8; --mint: #5FCB8E;
+    --ink: #111513; --soft: #3F4742; --faint: #5E6761; --line: #D3D8D4; --accent: #1B6E42;
+    --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); font-size: 9.1pt; line-height: 1.33; }
+  body { font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); font-size: 8.3pt; line-height: 1.29; width: 210mm; }
   a { color: inherit; text-decoration: none; }
   a.u { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-bottom: 3.2mm; border-bottom: 1.4pt solid var(--ink); }
-  h1 { font-size: 20pt; white-space: nowrap; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
-  .role { margin-top: 1.6mm; font-size: 10.5pt; font-weight: 500; color: var(--accent); }
-  .contact { text-align: right; font-size: 8.4pt; line-height: 1.5; color: var(--soft); }
+  /* Dark band, as on the site's hero in dark mode */
+  header { background: var(--night); color: var(--night-ink); padding: 6.8mm 13mm 5mm; position: relative; }
+  header::after { content: ""; position: absolute; left: 13mm; width: 22mm; bottom: 0; height: 0.9mm; background: var(--mint); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+  h1 { font-size: 22pt; line-height: 1; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  .role { margin-top: 2mm; font-size: 10.6pt; font-weight: 500; color: var(--mint); }
+  .contact { text-align: right; font-family: var(--mono); font-size: 7.4pt; line-height: 1.65; color: var(--night-soft); }
+  .contact a { color: var(--night-ink); }
 
-  section { margin-top: 3mm; }
-  h2 { font-size: 8.4pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding-bottom: 1.2mm; border-bottom: 0.6pt solid var(--line); margin-bottom: 2.2mm; }
+  main { padding: 3.4mm 13mm 0; }
+  section { margin-top: 2.6mm; }
+  section:first-child { margin-top: 0; }
+  h2 { display: flex; align-items: baseline; gap: 2.4mm; font-size: 8.4pt; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink); padding-bottom: 1.1mm; border-bottom: 0.6pt solid var(--line); margin-bottom: 1.6mm; }
+  h2 .n { font-family: var(--mono); font-weight: 500; font-size: 7.4pt; letter-spacing: 0; color: var(--accent); }
   p { color: var(--soft); }
 
-  .job { margin-top: 2.2mm; }
+  .job { margin-top: 2mm; }
   .job:first-of-type { margin-top: 0; }
   .job__top { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
-  .job__org { font-weight: 700; font-size: 10.2pt; }
+  .job__org { font-weight: 700; font-size: 9.5pt; }
+  .edu .job__org { font-size: 8.8pt; }
   .job__org span { font-weight: 400; color: var(--faint); }
-  .job__when { font-size: 8.8pt; color: var(--faint); white-space: nowrap; }
-  .job__title { font-style: italic; color: var(--soft); margin-top: 0.3mm; }
-  ul { margin-top: 1.1mm; padding-left: 4mm; }
-  li { color: var(--soft); margin-top: 0.5mm; padding-left: 0.6mm; }
-  li::marker { color: var(--faint); }
+  .job__when { font-family: var(--mono); font-size: 7.6pt; color: var(--accent); white-space: nowrap; }
+  .job__title { font-weight: 500; color: var(--accent); margin-top: 0.2mm; }
+  .job__title span { font-weight: 400; color: var(--faint); }
+  ul { margin-top: 0.8mm; padding-left: 3.8mm; list-style: none; }
+  li { color: var(--soft); margin-top: 0.3mm; position: relative; }
+  li::before { content: ""; position: absolute; left: -3.2mm; top: 0.58em; width: 1.3mm; height: 1.3mm; border-radius: 0.3mm; background: var(--accent); }
   strong { color: var(--ink); font-weight: 600; }
 
-  .skills { display: grid; grid-template-columns: 20mm 1fr; gap: 0.6mm 4mm; }
+  .skills { display: grid; grid-template-columns: 31mm 1fr; gap: 0.5mm 4mm; }
   .skills dt { font-weight: 600; }
   .skills dd { color: var(--soft); }
 
-  .proj { margin-top: 1.3mm; }
+  .proj { margin-top: 1mm; }
   .proj:first-of-type { margin-top: 0; }
+  .line { margin-top: 0.8mm; }
+  .edu .job { margin-top: 0.9mm; }
+  .edu .job:first-of-type { margin-top: 0; }
 </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <h1>Edwin Richard Huwae</h1>
-    <div class="role">Data &amp; BI Analyst</div>
-  </div>
-  <div class="contact">
-    Paris, France · edwinrichardhuwae@gmail.com · <a class="u" href="https://edwinrichardhuwae.com">edwinrichardhuwae.com</a><br>
-    <a class="u" href="https://linkedin.com/in/edwinhuwae">linkedin.com/in/edwinhuwae</a> · <a class="u" href="https://github.com/richhuwae">github.com/richhuwae</a>
+  <div class="head">
+    <div>
+      <h1>Edwin Richard Huwae</h1>
+      <div class="role">Data &amp; BI Analyst | AI-Powered Analytics</div>
+    </div>
+    <div class="contact">
+      Paris, France · <a href="mailto:edwinrichardhuwae@gmail.com">edwinrichardhuwae@gmail.com</a><br>
+      <a href="https://edwinrichardhuwae.com">edwinrichardhuwae.com</a> · <a href="https://github.com/richhuwae">github.com/richhuwae</a><br>
+      <a href="https://www.linkedin.com/in/edwinhuwae/">linkedin.com/in/edwinhuwae</a>
+    </div>
   </div>
 </header>
 
+<main>
 <section>
-  <h2>Profile</h2>
-  <p>Data and BI analyst who turns raw data into numbers a business can trust: I define the KPIs first, build dashboards on documented SQL models and reconcile every figure against its source. Now on people data at Doctolib, after 9+ years in project finance, so I know what decision makers need from a number and what a wrong one costs. <strong>Available full-time from January 2027</strong>, in Paris or remote.</p>
+  <h2><span class="n">01</span>Profile</h2>
+  <p>Data and BI Analyst using AI-powered analysis to deliver faster, with experience in people analytics (Doctolib) and business intelligence (Amplitude Laser Group) and nine years in project finance. Turns business questions into defined KPIs, builds the SQL and dashboards behind them, and applies AI tools (Claude Code, MCP, Claude agents) to cut delivery time and give teams self-service analysis, with every figure validated against the source. MSc Data Analytics for Business, KEDGE Business School (April 2027). <strong>Available full-time from January 2027</strong>; based in Paris, open to relocation across France.</p>
 </section>
 
 <section>
-  <h2>Skills</h2>
+  <h2><span class="n">02</span>Skills</h2>
   <dl class="skills">
-    <dt>Data</dt><dd><strong>SQL</strong> (PostgreSQL, BigQuery, DuckDB, window functions) · <strong>Python</strong> (Pandas, NumPy, scikit-learn) · Excel / Sheets (advanced)</dd>
-    <dt>BI</dt><dd><strong>Metabase</strong> · <strong>Power BI</strong> (DAX, Power Query) · Tableau · Looker Studio</dd>
-    <dt>Methods</dt><dd>KPI definition · data modelling and reconciliation · forecasting and churn models · budgeting and variance analysis</dd>
-    <dt>Domains</dt><dd>People and workforce analytics · finance and project control · customer and subscription analytics</dd>
+    <dt>Data</dt><dd><strong>SQL</strong> (BigQuery, PostgreSQL, DuckDB), <strong>Python</strong> (Pandas, NumPy, scikit-learn), GCP, ERP (IFS) and HRIS (Workday) data, data reconciliation</dd>
+    <dt>BI &amp; reporting</dt><dd><strong>Power BI</strong> (DAX, Power Query), <strong>Metabase</strong>, Looker Studio, Tableau, advanced Excel (daily use since 2015)</dd>
+    <dt>Business</dt><dd>KPI definition, requirements gathering, budget tracking and variance analysis, stakeholder reporting</dd>
+    <dt>AI-powered analytics</dt><dd><strong>Claude Code</strong> with Metabase via MCP, Claude agents for self-service analysis, prompt design, AI output validation</dd>
   </dl>
 </section>
 
 <section>
-  <h2>Experience</h2>
+  <h2><span class="n">03</span>Experience</h2>
 
   <div class="job">
-    <div class="job__top"><div class="job__org">Doctolib <span>· Levallois-Perret, France</span></div><div class="job__when">Jul. 2026 – Dec. 2026</div></div>
-    <div class="job__title">People Strategy Business Analyst Intern</div>
+    <div class="job__top"><div class="job__org">Doctolib <span>· Levallois-Perret, France</span></div><div class="job__when">Jul 2026 – Dec 2026</div></div>
+    <div class="job__title">Business Analyst Intern, People Strategy</div>
     <ul>
-      <li>Own the <strong>Metabase dashboards</strong> used by decision makers in every country Doctolib operates in: attrition, headcount, performance, diversity, talent acquisition and absence, plus country-level requests from HR business partners.</li>
-      <li>Wrote shared <strong>SQL models</strong> (window functions) for rolling 12-month headcount and regrettable / non-regrettable attrition; ad hoc analyses for leadership, such as attrition at senior levels and executive span of control.</li>
-      <li>Reconcile every figure with the HRIS before release, and work with Data Engineering (GCP) on the tables and fields behind the dashboards.</li>
-      <li>Connected Metabase to an LLM via MCP and handle recurring requests with AI agents, every result checked.</li>
+      <li>Defined <strong>KPIs</strong> (turnover, regretted and non-regretted attrition) with decision-makers in each country, so all reporting uses agreed definitions; delivered ad hoc analyses such as an executive span-of-control map.</li>
+      <li>Built and maintained <strong>Metabase dashboards</strong> on headcount, attrition, performance, hiring and absence, replacing manually updated Excel files and giving stakeholders across countries one shared source for decisions.</li>
+      <li>Reconciled every figure with <strong>Workday</strong> before release and worked with Data Engineering (GCP) to add missing tables and fields to the data platform, opening up analyses that were not possible before.</li>
+      <li>Accelerated dashboard delivery from <strong>about one week to two days</strong> by building with Claude Code connected to Metabase via MCP, validating every output against the source.</li>
+      <li>Designed <strong>Claude agents</strong> that let colleagues run their own ad hoc analyses from the team's agreed KPI definitions, so routine requests no longer wait on the analytics team.</li>
     </ul>
   </div>
 
   <div class="job">
-    <div class="job__top"><div class="job__org">Amplitude Laser Group <span>· Pessac, France</span></div><div class="job__when">Jun. 2025 – Sep. 2025</div></div>
+    <div class="job__top"><div class="job__org">Amplitude Laser Group <span>· Pessac, France</span></div><div class="job__when">Jun 2025 – Sep 2025</div></div>
     <div class="job__title">Business Intelligence Analyst Intern</div>
     <ul>
-      <li>Delivered a self-service <strong>Looker Studio</strong> dashboard within the first month, showing the live backlog; the after-sales team used it to prioritise work.</li>
-      <li>Wrote <strong>BigQuery SQL</strong> to clean, validate and structure large datasets for reliable reporting.</li>
+      <li>Extracted IFS ERP data and cleaned and structured large volumes in <strong>SQL (BigQuery)</strong>, moving after-sales reporting onto a reliable, single data source.</li>
+      <li>Launched a self-service <strong>Looker Studio</strong> dashboard of the live after-sales backlog within the first month, adopted by the after-sales team to prioritise customer requests.</li>
     </ul>
   </div>
 
   <div class="job">
-    <div class="job__top"><div class="job__org">Lintas Intim Group <span>· Indonesia</span></div><div class="job__when">Jul. 2015 – Aug. 2024</div></div>
-    <div class="job__title">Project Finance and Accounting Officer</div>
+    <div class="job__top"><div class="job__org">Lintas Intim Group <span>· Indonesia</span></div><div class="job__when">Jul 2015 – Aug 2024</div></div>
+    <div class="job__title">Project Finance and Accounting Officer, public works <span>(previously Tax Specialist, 2010 – 2014)</span></div>
     <ul>
-      <li>Tracked budgets against actual spend and physical progress on construction projects, including one worth over <strong>USD 20 million</strong>, and presented the key indicators to stakeholders.</li>
-      <li>Produced the monthly progress reports (termijn) that Indonesia's Ministry of Public Works used to approve payments on public contracts: their accuracy decided whether payments were made.</li>
-      <li>Ran payroll for project staff (sometimes over 50 people per project) alongside project budgets.</li>
+      <li>Controlled budgets for up to three concurrent construction projects (largest over <strong>USD 20M</strong>) by reconciling actual spend against budget and physical progress, and reported variances to management.</li>
+      <li>Produced the monthly progress reports submitted to Indonesia's Ministry of Public Works as the basis for contract payments, where any discrepancy blocked payment.</li>
+      <li>Consolidated site spending (supplier and subcontractor invoices) into consistent reporting for management and the client, and ran payroll for project teams sometimes over 50 people.</li>
     </ul>
   </div>
 </section>
 
 <section>
-  <h2>Projects</h2>
-  <p class="proj"><strong><a class="u" href="https://edwinrichardhuwae.com/workforce-attrition-review/">Workforce Attrition Review</a></strong> (Metabase, PostgreSQL): KPI definitions written before any chart, three SQL models, and a rebuilt monthly headcount that matches the source in all 136 months; a seven-tab public dashboard that puts attrition at about 2% of payroll, with an adjustable cost assumption.</p>
-  <p class="proj"><strong><a class="u" href="https://github.com/richhuwae/consumer-revenue-intelligence">Consumer Revenue Intelligence</a></strong> (Python, scikit-learn, Tableau): subscription unit economics on real Spotify data and 10,000 synthetic subscribers: LTV, CAC payback, cohort retention, price elasticity and a churn model (AUC 0.903).</p>
-  <p class="proj"><strong>1st place, CGI France × BNP Paribas Personal Finance hackathon</strong>: multi-agent AI pipeline (GPT-4o, Azure) generating synthetic customer personas, validated against 1,800+ real NPS responses.</p>
+  <h2><span class="n">04</span>Projects</h2>
+  <p class="proj"><strong><a class="u" href="https://edwinrichardhuwae.com/workforce-attrition-review/">Workforce Attrition Review</a></strong> (Metabase, SQL): seven-tab dashboard on public HR data, with KPIs and calculation rules defined before any chart. Rebuilt monthly headcount matches the source in all 136 months; estimates attrition cost at about USD 285k a year (around 2% of payroll). <a class="u" href="https://demo.edwinrichardhuwae.com/public/dashboard/7fadd7aa-3a7d-46fb-a25d-7f5959a9e72b">Live dashboard</a>.</p>
+  <p class="proj"><strong><a class="u" href="https://github.com/richhuwae/semishocks">EU Semiconductor Price Shocks</a></strong> (Python, Streamlit): event study of Eurostat producer prices and industrial output around five shocks, from the 2018 US tariffs to the 2023 EU Chips Act.</p>
+  <p class="proj"><strong>Hackathons:</strong> 1st place, CGI France × BNP Paribas Personal Finance (AI-generated customer personas validated against 1,800+ real NPS responses; three independent methods agree within ±0.3 points). Winning team, Betclic × KEDGE recommender systems hackathon.</p>
 </section>
 
-<section>
-  <h2>Education, certifications and languages</h2>
+<section class="edu">
+  <h2><span class="n">05</span>Education, certifications &amp; languages</h2>
   <div class="job">
-    <div class="job__top"><div class="job__org">KEDGE Business School, MSc Data Analytics for Business <span>· Bordeaux, France</span></div><div class="job__when">Sep. 2024 – Apr. 2027</div></div>
-    <div class="job__title">Thesis: cascading effects of supply chain disruptions (OECD input-output data, network analysis)</div>
+    <div class="job__top"><div class="job__org">KEDGE Business School <span>· Bordeaux, France</span></div><div class="job__when">Sep 2024 – Apr 2027</div></div>
+    <p class="line"><strong>MSc in Data Analytics for Business</strong>, including two semesters of machine learning. Thesis: cascading effects of supply chain disruptions (OECD Input-Output data, network analysis).</p>
   </div>
   <div class="job">
-    <div class="job__top"><div class="job__org">Universitas Terbuka, Bachelor's Degree in Management <span>· South Tangerang, Indonesia</span></div><div class="job__when">Apr. 2023</div></div>
+    <div class="job__top"><div class="job__org">Universitas Terbuka <span>· Indonesia: Bachelor of Management</span></div><div class="job__when">Apr 2023</div></div>
   </div>
-  <div style="margin-top:1.6mm"><p><strong>Certifications:</strong> <a class="u" href="https://coursera.org/share/8e03d2ec90a8ab28cc3df8e538788838">Google Data Analytics</a> · <a class="u" href="https://www.datacamp.com/certificate/SQA0011549646937">SQL Associate</a> · <a class="u" href="https://www.datacamp.com/completed/statement-of-accomplishment/track/33dfd043df80f66cfda3cd2c6209b07016cfa506">Power BI (DAX, Power Query)</a> · <a class="u" href="https://www.datacamp.com/certificate/DAA0014895709861">Data Analyst Associate</a></p>
-  <p style="margin-top:0.4mm"><strong>Languages:</strong> English (full professional) · French (B1, improving) · Indonesian (native)</p>
-</div>
+  <div class="job">
+    <div class="job__top"><div class="job__org">Miami Dade College <span>· USA: Business certificates, Community College Initiative (US State Dept.)</span></div><div class="job__when">2014 – 2015</div></div>
+  </div>
+  <p class="line" style="margin-top:1.4mm"><strong>Certifications:</strong> Power BI Fundamentals (DAX, Power Query), Google Data Analytics, DataCamp Data Analyst Associate, SQL Associate, Snowflake Foundations, Machine Learning Fundamentals.</p>
+  <p class="line"><strong>Languages:</strong> English (full professional) · French (B1, used daily at work) · Indonesian (native)</p>
 </section>
-
-
+</main>
 
 </body>
 </html>
