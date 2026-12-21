@@ -191,19 +191,38 @@ a:hover .arrow--down { transform: translateY(2px); }
 .hero .band__inner { padding-top: 96px; padding-bottom: 72px; }
 .hero__who { font-weight: 600; color: var(--ink-soft); }
 
-/* Particle field behind the hero (drawn by assets/hero-particles.js). It is
-   fainter on the left, where the headline sits, and fades in once drawn. */
+/* Particle field behind the hero (drawn by assets/hero-particles.js), over a
+   soft glow that sits behind the headline and the portrait to draw the eye. */
 .hero > .band__inner, .hero > .facts { position: relative; z-index: 1; }
+.hero__glow, .hero__field { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero__glow {
+  background:
+    radial-gradient(38% 46% at 30% 44%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
+    radial-gradient(26% 42% at 77% 46%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+}
+@media (max-width: 1099px) {
+  .hero__glow { background: radial-gradient(70% 45% at 35% 40%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%); }
+}
 .hero__field {
-  position: absolute; inset: 0; z-index: 0;
   width: 100%; height: 100%; display: block;
-  pointer-events: none; opacity: 0;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .65) 35%, #000 75%);
-          mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .65) 35%, #000 75%);
-  transition: opacity 1.2s ease;
+  opacity: 0; transition: opacity 1.4s ease;
 }
 .hero__field.is-on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .hero__field { transition: none; } }
+
+/* Page motion (assets/page-motion.js): blocks fade up as they come into view
+   in browsers without scroll-driven animations, project cards fade in, and
+   figures count up once. All of it is skipped for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal .rise, .js-motion .card { opacity: 0; translate: 0 24px; transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1); }
+  .js-reveal .rise.is-in, .js-motion .card.is-in { opacity: 1; translate: none; }
+  .js-reveal .rise-1 { transition-delay: .08s; }
+  .js-reveal .rise-2 { transition-delay: .16s; }
+  /* hover lift; translate stacks with the cards' own scroll scale */
+  .js-motion .card.is-in { transition: opacity .8s ease, translate .35s ease, box-shadow .35s ease; }
+  .js-motion .card.is-in:hover { translate: 0 -6px; box-shadow: 0 -10px 40px -24px rgba(0, 0, 0, .35), 0 24px 48px -28px rgba(0, 0, 0, .45); }
+}
+.fact__num, .card__figure { font-variant-numeric: tabular-nums; }
 .hero h1 {
   margin-top: 18px;
   font-size: clamp(2.6rem, 6.6vw, 5.4rem);

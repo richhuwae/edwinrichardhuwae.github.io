@@ -1,6 +1,8 @@
 /* Hero background: a slow 3D cloud of data points.
-   The dots drift and turn, lean gently toward the cursor, and as the page
-   scrolls they gather into a bar chart with a trend line across its tops.
+   The dots sit in three depth layers (far: small and dim, near: larger and
+   soft), drift and turn slowly, and the layers shift at different speeds with
+   the cursor. As the page scrolls, the scattered "raw data" settles into a bar
+   chart with a trend line across its tops, and the chart then holds still.
    Plain canvas 2D, no library. It stops drawing when the hero is off screen or
    the tab is hidden, and draws one still frame for people who ask for less
    motion or who have data saver on. */
@@ -18,7 +20,9 @@
 
   var W = 0, H = 0, dpr = 1, N = 0;
   // per dot: home in the cloud, place in the chart, drift phase, size, colour group
-  var cx, cy, cz, tx, ty, ph, sz, grp, ox, oy;
+  var cx, cy, cz, tx, ty, ph, sz, grp, lay, ox, oy;
+  var sprites = [null, null];
+  var par = { x: 0, y: 0 }; // eased cursor position for parallax, -1 to 1
   var inkColor = '#111513', accentColor = '#1B6E42';
   var mouse = { x: -1e4, y: -1e4, on: false };
   var running = false, visible = true, raf = 0, last = 0, clock = 0;
@@ -28,6 +32,21 @@
     var s = getComputedStyle(document.documentElement);
     inkColor = (s.getPropertyValue('--ink') || '').trim() || inkColor;
     accentColor = (s.getPropertyValue('--accent') || '').trim() || accentColor;
+    sprites = [makeSprite(inkColor), makeSprite(accentColor)];
+  }
+
+  // a soft round dot, drawn once, for the near layer's slightly out-of-focus look
+  function makeSprite(color) {
+    var c = document.createElement('canvas'), n = 32;
+    c.width = c.height = n;
+    var g = c.getContext('2d');
+    g.fillStyle = color;
+    g.beginPath(); g.arc(n / 2, n / 2, n / 2, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'destination-in';
+    var r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.45, 'rgba(0,0,0,.75)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, n, n);
+    return c;
   }
 
   // a small seeded random, so the cloud and the chart look the same on every visit
@@ -48,7 +67,7 @@
     seed = 7;
     cx = new Float32Array(N); cy = new Float32Array(N); cz = new Float32Array(N);
     tx = new Float32Array(N); ty = new Float32Array(N);
-    ph = new Float32Array(N); sz = new Float32Array(N); grp = new Uint8Array(N);
+    ph = new Float32Array(N); sz = new Float32Array(N); grp = new Uint8Array(N); lay = new Uint8Array(N);
     ox = new Float32Array(N); oy = new Float32Array(N);
 
     // The cloud: a loose, flattened ball centred a little right of the text
@@ -118,6 +137,11 @@
       t = grp[s]; grp[s] = grp[r]; grp[r] = t;
       t = sz[s]; sz[s] = sz[r]; sz[r] = t;
     }
+    // depth layers: most dots far away, a few close to the viewer
+    for (var L = 0; L < N; L++) {
+      var v = rnd();
+      lay[L] = grp[L] ? (v < 0.5 ? 0 : 1) : v < 0.56 ? 0 : v < 0.88 ? 1 : 2;
+    }
   }
 
   function scrollProgress() {
@@ -127,50 +151,65 @@
   }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
+  // per layer: size, brightness, how far it shifts with the cursor
+  var LAYER_SIZE = [0.75, 1.15, 3.4], LAYER_ALPHA = [0.55, 0.9, 0.38], LAYER_SHIFT = [5, 13, 30];
+
   function draw(dt, still) {
     clock += dt;
-    morphShown += (morph - morphShown) * (still ? 1 : Math.min(1, dt * 6));
+    morphShown += (morph - morphShown) * (still ? 1 : Math.min(1, dt * 4));
     var e = ease(morphShown);
-    var spin = clock * 0.045 * (1 - e);
+    var calm = 1 - e; // all movement fades out as the chart forms, so it holds still
+    var spin = clock * 0.022 * calm;
     var cs = Math.cos(spin), sn = Math.sin(spin);
     var tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
     var fov = Math.max(W, 700) * 1.1;
     var mx = W * 0.58, my = H * 0.46; // the cloud sits a little right of centre
-    var reach = Math.max(120, Math.min(W, H) * 0.28), reach2 = reach * reach;
-    var pull = mouse.on && !still ? 1 : 0;
-    var follow = still ? 1 : Math.min(1, dt * 5);
+    var reach = Math.max(120, Math.min(W, H) * 0.26), reach2 = reach * reach;
+    var pull = mouse.on && !still ? calm : 0;
+    var follow = still ? 1 : Math.min(1, dt * 3);
+
+    // parallax: ease toward the cursor's place in the hero
+    var wantPX = 0, wantPY = 0;
+    if (mouse.on && !still) { wantPX = (mouse.x / W) * 2 - 1; wantPY = (mouse.y / H) * 2 - 1; }
+    par.x += (wantPX - par.x) * (still ? 1 : Math.min(1, dt * 1.6));
+    par.y += (wantPY - par.y) * (still ? 1 : Math.min(1, dt * 1.6));
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
     var dark = darkMq.matches;
-    var baseAlpha = dark ? 0.7 : 0.62;
+    var baseAlpha = dark ? 0.72 : 0.62;
+    var ex = W * 0.62, ey = H * 0.72, textEdge = W * 0.62;
 
     for (var g = 0; g < 2; g++) {
       ctx.fillStyle = g ? accentColor : inkColor;
+      var sprite = sprites[g];
       for (var i = 0; i < N; i++) {
         if (grp[i] !== g) continue;
+        var L = lay[i];
         // drift: each dot bobs on its own slow loop
-        var p = ph[i] + clock * 0.35;
-        var x = cx[i] + Math.sin(p) * 14;
-        var y = cy[i] + Math.cos(p * 0.8) * 10;
-        var z = cz[i] + Math.sin(p * 0.6) * 14;
+        var p = ph[i] + clock * 0.18;
+        var amp = calm;
+        var x = cx[i] + Math.sin(p) * 10 * amp;
+        var y = cy[i] + Math.cos(p * 0.8) * 7 * amp;
+        var z = cz[i] + Math.sin(p * 0.6) * 10 * amp;
         // turn the cloud, then tip it toward the viewer a little
         var x1 = x * cs + z * sn, z1 = -x * sn + z * cs;
         var y1 = y * ct - z1 * st, z2 = y * st + z1 * ct;
         var k = fov / (fov + z2);
-        var px = mx + x1 * k, py = my + y1 * k;
-        // gather into the chart as the page scrolls
+        var shift = LAYER_SHIFT[L] * calm;
+        var px = mx + x1 * k - par.x * shift, py = my + y1 * k - par.y * shift * 0.6;
+        // settle into the chart as the page scrolls
         px += (tx[i] - px) * e; py += (ty[i] - py) * e;
-        var depth = k * (1 - e) + e;
+        var depth = k * calm + e;
 
-        // lean toward the cursor, easing in and out so it never snaps
+        // lean a little toward the cursor, easing in and out so it never snaps
         var wantX = 0, wantY = 0;
         if (pull) {
           var dx = mouse.x - px, dy = mouse.y - py, d2 = dx * dx + dy * dy;
           if (d2 < reach2) {
             var f = 1 - d2 / reach2;
-            f = f * f * 0.22 * (1 - e * 0.7);
+            f = f * f * 0.16 * pull;
             wantX = dx * f; wantY = dy * f;
           }
         }
@@ -178,12 +217,27 @@
         oy[i] += (wantY - oy[i]) * follow;
         px += ox[i]; py += oy[i];
 
-        var a = baseAlpha * Math.min(1, Math.max(0.15, (depth - 0.6) * 1.6));
-        if (g) a = Math.min(1, a * 1.5 + 0.15 * e);
+        // the cloud fades toward the screen's edges and stays quiet behind the headline;
+        // once the chart forms, every bar shows in full
+        var qx = (px - ex) / (W * 0.62), qy = (py - H * 0.48) / ey;
+        var edge = 1.2 - (qx * qx + qy * qy) * 0.95;
+        edge = edge < 0.1 ? 0.1 : edge > 1 ? 1 : edge;
+        var behind = (textEdge - px) / (W * 0.3);
+        behind = behind < 0 ? 0 : behind > 1 ? 1 : behind;
+        var fade = (edge * (1 - 0.35 * behind)) * calm + e;
+
+        var a = baseAlpha * Math.min(1, Math.max(0.2, (depth - 0.55) * 1.5)) * fade;
+        a *= LAYER_ALPHA[L] * calm + e;
+        if (g) a = Math.min(1, a * 1.4 + 0.2 * e);
         else a *= 1 + 0.6 * e;
-        var s = sz[i] * Math.min(1.6, depth);
+        var size = (sz[i] * LAYER_SIZE[L] * Math.min(1.5, depth)) * calm + sz[i] * 1.05 * e;
         ctx.globalAlpha = a;
-        ctx.fillRect(px - s / 2, py - s / 2, s, s);
+        if (L === 2 && e < 0.5) {
+          var d = size * 2.2;
+          ctx.drawImage(sprite, px - d / 2, py - d / 2, d, d);
+        } else {
+          ctx.fillRect(px - size / 2, py - size / 2, size, size);
+        }
       }
     }
     ctx.globalAlpha = 1;
@@ -213,7 +267,7 @@
     raf = 0;
   }
   function drawStill() {
-    clock = 0; morph = morphShown = 0;
+    clock = 0; morph = morphShown = 0; par.x = par.y = 0;
     ox.fill(0); oy.fill(0);
     draw(0, true);
   }
